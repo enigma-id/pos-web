@@ -393,6 +393,9 @@ const Cart = ({ onUpdate }) => {
       const newItems = CartState?.items?.list?.map(item => {
         const base = {
           catalog_id: item.catalog_id,
+          category_id: item.category_id,
+          category_name: item.category_name,
+          printer_ip: item?.printer_ip || '',
           quantity: item.quantity,
           catalog_name: item?.name,
         };
@@ -499,6 +502,9 @@ const Cart = ({ onUpdate }) => {
     const newItems = CartState?.items?.list?.map(item => {
       const base = {
         catalog_id: item.catalog_id,
+        category_id: item.category_id,
+        category_name: item.category_name,
+        printer_ip: item?.printer_ip || '',
         quantity: item.quantity,
         catalog_name: item?.name,
       };

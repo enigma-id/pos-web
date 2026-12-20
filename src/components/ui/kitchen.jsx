@@ -1,10 +1,11 @@
 import { dateFormat } from '../../utils/common';
 
-const Kitchen = ({ data }) => {
-  if (!data) return;
+const Kitchen = ({ data, items: itemsOverride }) => {
+  if (!data) return null;
 
-  // Prioritaskan new_items (tambahan baru) — fallback ke items (semua)
-  const displayItems = data?.new_items?.length > 0 ? data?.new_items : data?.items || [];
+  // Prioritaskan override items (per printer group), lalu new_items, fallback ke items (semua)
+  const displayItems =
+    itemsOverride ?? (data?.new_items?.length > 0 ? data?.new_items : data?.items || []);
 
   return (
     <div className="sheet page-break" style={{ padding: '10px' }}>
@@ -127,6 +128,24 @@ const Kitchen = ({ data }) => {
         </div>
       ))}
     </div>
+  );
+};
+
+export const KitchenTickets = ({ data, groups }) => {
+  if (!data) return null;
+
+  const list = Array.isArray(groups) && groups.length > 0 ? groups : [{ printer: '', items: null }];
+
+  return (
+    <>
+      {list.map((group, index) => (
+        <Kitchen
+          key={`${group?.printer || 'ticket'}-${index}`}
+          data={data}
+          items={Array.isArray(group?.items) ? group.items : undefined}
+        />
+      ))}
+    </>
   );
 };
 

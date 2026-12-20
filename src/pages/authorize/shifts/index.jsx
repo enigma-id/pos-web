@@ -5,7 +5,6 @@ import { useSelector } from 'react-redux';
 import {
   Drawer,
   EmptySection,
-  Kitchen,
   OrderDetails,
   Receipt,
   Refund,
@@ -25,6 +24,7 @@ import useSession from '../../../services/sales/session/hook';
 import { currencyFormat, dateFormat } from '../../../utils/common';
 import useDrawer from '../../../utils/drawer';
 import { usePrintWindow } from '../../../utils/print';
+import { useKitchenPrint } from '../../../utils/printer';
 
 const ShiftScreen = () => {
   const [detail, setDetail] = React.useState(null);
@@ -59,13 +59,14 @@ const ShiftScreen = () => {
   const totalPages = meta?.total_pages || 0;
 
   const { open } = usePrintWindow({ title: 'Print Preview', autoClose: true });
+  const { print: printKitchen, isPrinting: isKitchenPrinting } = useKitchenPrint();
 
   const handleOpenPrint = () => {
     open(<Receipt data={orderDetail} outlet={sessionAuth?.outlet} />);
   };
 
   const handleOpenPrintKitchen = () => {
-    open(<Kitchen data={orderDetail} />);
+    printKitchen(orderDetail);
   };
 
   const handleOpenPrintSummary = () => {
@@ -484,11 +485,17 @@ const ShiftScreen = () => {
 
         <div className="border-base-200 bg-base-100 mt-3 flex min-h-15 border-t">
           <div
-            className="bg-primary text-base-100 flex flex-1 cursor-pointer place-content-center place-items-center gap-2 px-4 text-sm capitalize"
+            className={`bg-primary text-base-100 flex flex-1 cursor-pointer place-content-center place-items-center gap-2 px-4 text-sm capitalize ${
+              isKitchenPrinting ? 'pointer-events-none opacity-60' : ''
+            }`}
             onClick={handleOpenPrintKitchen}
           >
-            <PrintIcon />
-            print kitchen
+            {isKitchenPrinting ? (
+              <span className="loading loading-spinner loading-sm" />
+            ) : (
+              <PrintIcon />
+            )}
+            {isKitchenPrinting ? 'printing...' : 'print kitchen'}
           </div>
           <div
             className="bg-base-content text-base-100 flex flex-1 cursor-pointer place-content-center place-items-center gap-2 px-4 text-sm capitalize"

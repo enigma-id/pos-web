@@ -5,7 +5,6 @@ import { useSelector } from 'react-redux';
 
 import {
   EmptySection,
-  Kitchen,
   Receipt,
   OrderDetails,
   Refund,
@@ -17,6 +16,7 @@ import useCart from '../../../services/cart/hook';
 import useOrder from '../../../services/sales/order/hook';
 import { currencyFormat, dateFormat } from '../../../utils/common';
 import { usePrintWindow } from '../../../utils/print';
+import { useKitchenPrint } from '../../../utils/printer';
 
 const BillScreen = () => {
   const [detail, setDetail] = React.useState(null);
@@ -42,13 +42,14 @@ const BillScreen = () => {
   const { openModal, closeModal } = useModal();
 
   const { open } = usePrintWindow({ title: 'Print Preview', autoClose: true });
+  const { print: printKitchen, isPrinting: isKitchenPrinting } = useKitchenPrint();
 
   const handleOpenPrintReceipt = () => {
     open(<Receipt data={detail} outlet={sessionAuth?.outlet} />);
   };
 
   const handleOpenPrintKitchen = () => {
-    open(<Kitchen data={detail} />);
+    printKitchen(detail);
   };
 
   const onRefund = (id, status) => {
@@ -260,11 +261,17 @@ const BillScreen = () => {
                 print receipt
               </div>
               <div
-                className="bg-base-content text-base-100 flex h-full cursor-pointer place-items-center gap-2 px-4 text-sm capitalize"
+                className={`bg-base-content text-base-100 flex h-full cursor-pointer place-items-center gap-2 px-4 text-sm capitalize ${
+                  isKitchenPrinting ? 'pointer-events-none opacity-60' : ''
+                }`}
                 onClick={handleOpenPrintKitchen}
               >
-                <PrintIcon />
-                print kitchen
+                {isKitchenPrinting ? (
+                  <span className="loading loading-spinner loading-sm" />
+                ) : (
+                  <PrintIcon />
+                )}
+                {isKitchenPrinting ? 'printing...' : 'print kitchen'}
               </div>
               {isOnline && apiReachable !== false && sessionAuth?.user?.role === 'manager' && (
                 <div
