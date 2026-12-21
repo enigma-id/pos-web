@@ -256,7 +256,7 @@ const bytesToBase64 = bytes => {
 
 const postPrintJob = async ({ printer, bytes }) => {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
+  const timeout = setTimeout(() => controller.abort(), 3000);
   const body = { printer, data: bytesToBase64(bytes) };
   if (CONFIGURED_PORT) body.port = CONFIGURED_PORT;
 
@@ -287,6 +287,10 @@ const postPrintJob = async ({ printer, bytes }) => {
 
     if (!response.ok) {
       throw new Error(payload?.error || `Printer daemon error (${response.status})`);
+    }
+
+    if (payload?.success === false) {
+      throw new Error(payload?.error || 'Printer daemon reported failure');
     }
 
     return payload;
