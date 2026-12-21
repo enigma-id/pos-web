@@ -82,11 +82,17 @@ const useCatalog = () => {
 
     const categoryData = isOffline || apiDead
       ? (getCatalogCacheValue(categoryKey) || [])
-      : await getOrFetchCatalog(categoryKey, async () => {
-          const res = await triggerCategories().unwrap();
-          const data = res?.data || [];
-          return [{ id: 0, name: 'All Category' }, ...data];
-        });
+      : await (async () => {
+          try {
+            const res = await triggerCategories().unwrap();
+            const data = res?.data || [];
+            const list = [{ id: 0, name: 'All Category' }, ...data];
+            setCatalogCacheValue(categoryKey, list);
+            return list;
+          } catch {
+            return getCatalogCacheValue(categoryKey) || [{ id: 0, name: 'All Category' }];
+          }
+        })();
 
     setAllCatalog(catalogData);
     setCategories(categoryData);

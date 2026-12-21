@@ -1,13 +1,14 @@
 import React from 'react';
+import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
-import { Kitchen, Receipt, Modal } from '../../../components/ui';
+import { Receipt, Modal } from '../../../components/ui';
 import { PrintIcon } from '../../../components/ui/icon';
 import useModal from '../../../components/ui/modal/hook';
 // import useOrder from '../../../services/sales/order/hook';
 import { currencyFormat } from '../../../utils/common';
 import { usePrintWindow } from '../../../utils/print';
-import { useSelector } from 'react-redux';
+import { useKitchenPrint } from '../../../utils/printer';
 
 const SuccessModal = ({ data, backToMenu }) => {
   const isOnline = useSelector(state => state?.Offline?.isOnline);
@@ -21,6 +22,7 @@ const SuccessModal = ({ data, backToMenu }) => {
   const navigate = useNavigate();
   const { closeModal } = useModal();
   const { open: openPrint } = usePrintWindow({ title: 'Print Preview', autoClose: true });
+  const { print: printKitchen, isPrinting: isKitchenPrinting } = useKitchenPrint();
   //   const { show, showResult } = useOrder();
 
   //   const [data, setData] = React.useState(null);
@@ -30,7 +32,7 @@ const SuccessModal = ({ data, backToMenu }) => {
   };
 
   const handleOpenPrintKitchen = () => {
-    openPrint(<Kitchen data={data} />);
+    printKitchen(data);
   };
 
   return (
@@ -125,10 +127,17 @@ const SuccessModal = ({ data, backToMenu }) => {
               <PrintIcon /> Print Receipt
             </div>
             <div
-              className="btn btn-lg btn-soft btn-primary flex-1 rounded-none"
+              className={`btn btn-lg btn-soft btn-primary flex-1 rounded-none ${
+                isKitchenPrinting ? 'btn-disabled' : ''
+              }`}
               onClick={handleOpenPrintKitchen}
             >
-              <PrintIcon /> Print Kitchen
+              {isKitchenPrinting ? (
+                <span className="loading loading-spinner loading-sm" />
+              ) : (
+                <PrintIcon />
+              )}{' '}
+              {isKitchenPrinting ? 'Printing...' : 'Print Kitchen'}
             </div>
           </div>
           {backToMenu && (

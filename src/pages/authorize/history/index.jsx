@@ -2,12 +2,13 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
 
-import { EmptySection, Kitchen, OrderDetails, Receipt, Refund } from '../../../components/ui';
+import { EmptySection, OrderDetails, Receipt, Refund } from '../../../components/ui';
 import { MoneysIcon, PrintIcon, SearchIcon, TrashIcon } from '../../../components/ui/icon';
 import useModal from '../../../components/ui/modal/hook';
 import useOrder from '../../../services/sales/order/hook';
 import { currencyFormat, dateFormat } from '../../../utils/common';
 import { usePrintWindow } from '../../../utils/print';
+import { useKitchenPrint } from '../../../utils/printer';
 
 const HistoryScreen = () => {
   const [detail, setDetail] = React.useState(null);
@@ -38,12 +39,13 @@ const HistoryScreen = () => {
   const { openModal, closeModal } = useModal();
 
   const { open } = usePrintWindow({ title: 'Print Preview', autoClose: true });
+  const { print: printKitchen, isPrinting: isKitchenPrinting } = useKitchenPrint();
 
   const handleOpenPrint = () => {
     open(<Receipt data={detail} outlet={sessionAuth?.outlet} />);
   };
   const handleOpenPrintKitchen = () => {
-    open(<Kitchen data={detail} />);
+    printKitchen(detail);
   };
 
   const onRefund = (id, status) => {
@@ -242,11 +244,17 @@ const HistoryScreen = () => {
                 print receipt
               </div>
               <div
-                className="bg-base-content text-base-100 flex h-full cursor-pointer place-items-center gap-2 px-4 text-sm capitalize"
+                className={`bg-base-content text-base-100 flex h-full cursor-pointer place-items-center gap-2 px-4 text-sm capitalize ${
+                  isKitchenPrinting ? 'pointer-events-none opacity-60' : ''
+                }`}
                 onClick={handleOpenPrintKitchen}
               >
-                <PrintIcon />
-                print kitchen
+                {isKitchenPrinting ? (
+                  <span className="loading loading-spinner loading-sm" />
+                ) : (
+                  <PrintIcon />
+                )}
+                {isKitchenPrinting ? 'printing...' : 'print kitchen'}
               </div>
               {isOnline && apiReachable !== false && sessionAuth?.user?.role === 'manager' && (
                 <div

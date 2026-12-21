@@ -243,6 +243,7 @@ function convertApiOrderToCartItem(item) {
     order_item_id: item?.id,
     category_id: item.catalog?.category_id,
     category_name: item.category_name,
+    printer_ip: item?.catalog?.category?.printer_ip || '',
     code: item.catalog?.code,
     name: item.catalog_name || item.catalog?.name || '',
     image: item.catalog?.image,
